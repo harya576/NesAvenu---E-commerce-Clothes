@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopping Cart | NesAvenue</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .page-header {
+        padding: 140px 5% 40px;
+        text-align: center;
+        background: var(--surface-color);
+        border-bottom: 1px solid var(--border-color);
+      }
+      .page-title {
+        font-size: 2.5rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 900;
+      }
+      .cart-layout {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 40px;
+        margin-top: 20px;
+      }
+      .cart-items-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+      .cart-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--surface-color);
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+      }
+      .cart-item-details {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+      .cart-item img {
+        width: 80px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 4px;
+      }
+      .cart-item-info h3 {
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+      }
+      .cart-item-info p {
+        color: var(--primary-color);
+        font-weight: bold;
+      }
+      .order-summary {
+        padding: 30px;
+        border-radius: 8px;
+        height: fit-content;
+      }
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 15px;
+        font-size: 1.05rem;
+      }
+      .summary-total {
+        border-top: 1px solid var(--border-color);
+        padding-top: 15px;
+        font-weight: bold;
+        font-size: 1.3rem;
+      }
+      .checkout-btn {
+        width: 100%;
+        text-align: center;
+        margin-top: 20px;
+      }
+      .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: var(--text-light);
+        grid-column: span 2;
+      }
+      @media (max-width: 768px) {
+        .cart-layout {
+          grid-template-columns: 1fr;
+        }
+        .cart-item {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 15px;
+        }
+        .cart-item button {
+          align-self: flex-end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar glass scrolled" id="navbar">
+      <div class="nav-container">
+        <a href="index.html" class="logo">
+          <img src="assets/NA1.png" alt="NesAvenue Logo" class="brand-logo" />
+          NesAvenue.
+        </a>
+        <div class="nav-links">
+          <a href="index.html#home">Home</a>
+          <a href="index.html#shop">Shop</a>
+          <a href="index.html#collections">Collections</a>
+          <a href="index.html#contact">Contact</a>
+        </div>
+        <div class="nav-actions">
+          <a href="wishlist.html" class="icon-btn" title="Wishlist">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </a>
+          <a href="cart.html" class="icon-btn" title="Cart" style="color: var(--primary-color)">
+            <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none">
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <header class="page-header">
+      <h1 class="page-title">Your Cart</h1>
+      <p>Review your selected premium streetwear before checkout.</p>
+    </header>
+
+    <main class="section">
+      <div class="cart-layout">
+        <div class="cart-items-container" id="cartItemsList"></div>
+
+        <div class="order-summary glass" id="summaryPanel">
+          <h2 style="margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px">Summary</h2>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span id="subtotalValue">$0.00</span>
+          </div>
+          <div class="summary-row">
+            <span>Estimated Shipping</span>
+            <span>FREE</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <span id="totalValue">$0.00</span>
+          </div>
+          <button class="btn btn-primary checkout-btn" onclick="processCheckout()">Proceed to Checkout</button>
+        </div>
+
+        <div id="emptyCart" class="empty-state" style="display: none">
+          <p>Your shopping cart is currently empty.</p>
+          <a href="index.html#shop" class="btn btn-primary">Shop Our Drops</a>
+        </div>
+      </div>
+    </main>
+
+    <div id="successModal" class="modal">
+      <div class="modal-content glass" style="text-align: center; max-width: 400px; padding: 50px 30px">
+        <svg viewBox="0 0 24 24" width="80" height="80" stroke="var(--primary-color)" stroke-width="2" fill="none" style="margin-bottom: 20px">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        <h2 style="margin-bottom: 15px; font-size: 1.8rem">Payment Successful!</h2>
+        <p style="color: var(--text-light); margin-bottom: 30px; line-height: 1.6">Thank you for your purchase. Your premium streetwear is being prepared for shipping. Wear Beyond Ordinary.</p>
+        <button class="btn btn-primary" onclick="closeSuccessModal()" style="width: 100%">Continue Shopping</button>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="contact">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/NA1.png" alt="NesAvenue Logo" class="brand-logo-footer" />
+          <h3>NesAvenue.</h3>
+          <p>Wear Beyond Ordinary. Redefining modern premium streetwear.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Navigation</h4>
+          <a href="index.html#home">Home</a>
+          <a href="index.html#shop">Shop</a>
+          <a href="index.html#collections">Collections</a>
+        </div>
+        <div class="footer-links">
+          <h4>Customer Care</h4>
+          <!-- Tautan sudah diaktifkan ke halaman masing-masing -->
+          <a href="track-order.html">Track Order</a>
+          <a href="returns.html">Returns</a>
+          <a href="shipping-info.html">Shipping Info</a>
+        </div>
+        <div class="footer-social">
+          <h4>Follow Us</h4>
+          <div class="social-icons">
+            <!-- Tautan Sosial Media (IG, WA, FB) -->
+            <a href="https://instagram.com/haryarhmtszn" target="_blank" title="Instagram (haryarhmtszn)">IG</a>
+            <a href="https://wa.me/6285826156452" target="_blank" title="WhatsApp (085826156452)">WA</a>
+            <a href="https://www.facebook.com/search/top/?q=Harya%20Rachmat%20Suzana" target="_blank" title="Facebook (Harya Rachmat Suzana)">FB</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 NesAvenue. All Rights Reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      const products = [
+        { id: 1, name: "Oversized Heavyweight Hoodie", price: 120, img: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=500&q=80" },
+        { id: 2, name: "Tactical Cargo Pants", price: 95, img: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=500&q=80" },
+        { id: 3, name: "Essential Boxy T-Shirt", price: 45, img: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=500&q=80" },
+        { id: 4, name: "Minimalist Bomber Jacket", price: 150, img: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=500&q=80" },
+        { id: 5, name: "Streetwear Washed Jeans", price: 85, img: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=500&q=80" },
+        { id: 6, name: "Futuristic Windbreaker", price: 110, img: "https://images.unsplash.com/photo-1509539662397-116cb90542f1?auto=format&fit=crop&w=500&q=80" },
+        { id: 7, name: "Premium Knit Polo", price: 65, img: "https://images.unsplash.com/photo-1586363104862-3a5e222ee513?auto=format&fit=crop&w=500&q=80" },
+        { id: 8, name: "Reflective Jogger Pants", price: 75, img: "https://images.unsplash.com/photo-1517438476312-10d79c077509?auto=format&fit=crop&w=500&q=80" },
+        { id: 9, name: "Graphic Tech Hoodie", price: 130, img: "https://images.unsplash.com/photo-1572495641004-28421ae52e52?auto=format&fit=crop&w=500&q=80" },
+        { id: 10, name: "Classic Denim Jacket", price: 140, img: "https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?auto=format&fit=crop&w=500&q=80" },
+        { id: 11, name: "Acid Wash Tee", price: 50, img: "https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=500&q=80" },
+        { id: 12, name: "Utility Vest", price: 80, img: "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=500&q=80" },
+      ];
+
+      let cart = JSON.parse(localStorage.getItem("nes_cart")) || [];
+
+      if (localStorage.getItem("nes_theme") === "dark") {
+        document.body.classList.add("dark-mode");
+      }
+
+      function calculateCartSummary(addedItems) {
+        const total = addedItems.reduce((sum, item) => sum + item.price, 0);
+        document.getElementById("subtotalValue").textContent = `$${total.toFixed(2)}`;
+        document.getElementById("totalValue").textContent = `$${total.toFixed(2)}`;
+      }
+
+      function renderCart() {
+        const container = document.getElementById("cartItemsList");
+        const summaryPanel = document.getElementById("summaryPanel");
+        const emptyState = document.getElementById("emptyCart");
+
+        if (cart.length === 0) {
+          container.innerHTML = "";
+          summaryPanel.style.display = "none";
+          emptyState.style.display = "block";
+          return;
+        }
+
+        emptyState.style.display = "none";
+        summaryPanel.style.display = "block";
+
+        const itemCounts = {};
+        cart.forEach((id) => (itemCounts[id] = (itemCounts[id] || 0) + 1));
+
+        const uniqueProductIds = [...new Set(cart)];
+        const addedItems = uniqueProductIds
+          .map((id) => {
+            const prod = products.find((p) => p.id === Number(id));
+            return { ...prod, quantity: itemCounts[id] };
+          })
+          .filter((p) => p.id);
+
+        const fullCartObjects = cart.map((id) => products.find((p) => p.id === Number(id))).filter(Boolean);
+        calculateCartSummary(fullCartObjects);
+
+        container.innerHTML = addedItems
+          .map(
+            (item) => `
+                <div class="cart-item">
+                    <div class="cart-item-details">
+                        <img src="${item.img}" alt="${item.name}">
+                        <div class="cart-item-info">
+                            <h3>${item.name}</h3>
+                            <p>$${item.price} <span style="color:var(--text-light); font-weight:normal; font-size:0.9rem;">(Qty: ${item.quantity})</span></p>
+                        </div>
+                    </div>
+                    <button class="icon-btn" onclick="removeFromCart(${item.id})" title="Remove Item" style="color:red;">
+                        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      function removeFromCart(id) {
+        cart = cart.filter((itemId) => itemId !== id);
+        localStorage.setItem("nes_cart", JSON.stringify(cart));
+        renderCart();
+      }
+
+      function processCheckout() {
+        if (cart.length === 0) return;
+
+        document.getElementById("successModal").classList.add("active");
+
+        cart = [];
+        localStorage.setItem("nes_cart", JSON.stringify(cart));
+        renderCart();
+      }
+
+      function closeSuccessModal() {
+        document.getElementById("successModal").classList.remove("active");
+        window.location.href = "index.html#shop";
+      }
+
+      document.addEventListener("DOMContentLoaded", renderCart);
+    </script>
+  </body>
+</html>
